@@ -40,14 +40,34 @@ int contactCount = 0;
 /* ── Function prototypes ───────────────────────────────────
  * Tells the compiler these functions exist so we can call them
  * from main() even though their bodies are written further down.
- */
-void header();
+ */void clear_screen();void header();
 void add();
 void display();
 void delete();
 void block();
 void search();
 void menu(int op);
+
+/* ===========================================================
+ *  clear_screen — clears the terminal (Windows and Linux/WSL)
+ * ===========================================================*/
+void clear_screen()
+{
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
+
+/* ===========================================================
+ *  press_enter_to_continue — waits for the user to press Enter
+ * ===========================================================*/
+void press_enter_to_continue()
+{
+    printf("\nPress Enter to go back...");
+    getchar();
+}
 
 /* ===========================================================
  *  header — prints the menu options on screen
@@ -130,6 +150,7 @@ void display()
 {
     if (contactCount == 0) {
         printf("No contacts saved yet.\n");
+        press_enter_to_continue();
         return;
     }
 
@@ -152,6 +173,8 @@ void display()
 
         printf("\n");
     }
+
+    press_enter_to_continue();
 }
 
 /* ===========================================================
@@ -209,11 +232,13 @@ void block()
             /* Ternary: condition ? value_if_true : value_if_false */
             printf("Contact is now %s.\n",
                    contacts[i].blocked ? "BLOCKED" : "UNBLOCKED");
+            press_enter_to_continue();
             return;
         }
     }
 
     printf("No contact found with phone: %s\n", phone);
+    press_enter_to_continue();
 }
 
 /* ===========================================================
@@ -268,6 +293,8 @@ void search()
         printf("No results for \"%s\".\n", query);
     else
         printf("%d result(s) found.\n", found);
+
+    press_enter_to_continue();
 }
 
 /* ===========================================================
@@ -275,6 +302,7 @@ void search()
  * ===========================================================*/
 void menu(int op)
 {
+    clear_screen();
     switch (op) {
         case 1:
             add();
@@ -317,6 +345,7 @@ int main(int argc, char *argv[])
      * The loop continues while option is between 1 and 5 (valid menu items).
      * When option == 0, the condition is false -> loop ends. */
     do {
+        clear_screen();
         header();
         printf("Enter option: ");
         scanf("%d", &option);
