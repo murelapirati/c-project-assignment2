@@ -1,0 +1,83 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#define MAX_NAME 50
+#define FILE_NAME "matches.txt"
+
+typedef struct {
+    char name[MAX_NAME];
+    int wins;
+    int losses;
+} Player;
+
+// Function to record a new match into the file
+void record_match() {
+    char p1[MAX_NAME], p2[MAX_NAME];
+    int s1, s2;
+
+    printf("\nEnter Result (Format: Name1 Score1 Name2 Score2): ");
+    // Example input: Vlad 21 Cristi 17
+    if (scanf("%s %d %s %d", p1, &s1, p2, &s2) != 4) {
+        printf("Invalid input format.\n");
+        return;
+    }
+
+    FILE *file = fopen(FILE_NAME, "a");
+    if (file == NULL) {
+        printf("Error opening file!\n");
+        return;
+    }
+
+    // Save to file: Winner first, then Loser
+    if (s1 > s2) {
+        fprintf(file, "%s %d %s %d\n", p1, s1, p2, s2);
+    } else {
+        fprintf(file, "%s %d %s %d\n", p2, s2, p1, s1);
+    }
+
+    fclose(file);
+    printf("Match recorded successfully.\n");
+}
+
+// Function to read the file and display stats/rankings
+void view_rankings() {
+    FILE *file = fopen(FILE_NAME, "r");
+    if (file == NULL) {
+        printf("\nNo match history found.\n");
+        return;
+    }
+
+    char w_name[MAX_NAME], l_name[MAX_NAME];
+    int w_score, l_score;
+    
+    printf("\n--- Match History ---\n");
+    printf("%-15s %-5s vs  %-15s %-5s\n", "Winner", "Pts", "Loser", "Pts");
+    printf("----------------------------------------------\n");
+
+    while (fscanf(file, "%s %d %s %d", w_name, &w_score, l_name, &l_score) != EOF) {
+        printf("%-15s %-5d vs  %-15s %-5d\n", w_name, w_score, l_name, l_score);
+    }
+
+    fclose(file);
+}
+
+int main() {
+    int choice;
+
+    while (1) {
+        printf("\n--- Table Tennis Management ---\n");
+        printf("1. Record Match\n");
+        printf("2. View History & Rankings\n");
+        printf("3. Exit\n");
+        printf("Choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1: record_match(); break;
+            case 2: view_rankings(); break;
+            case 3: exit(0);
+            default: printf("Invalid choice.\n");
+        }
+    }
+    return 0;
+}
